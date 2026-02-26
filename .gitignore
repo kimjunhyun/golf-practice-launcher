@@ -1,0 +1,4 @@
+*.exe
+*.log
+.DS_Store
+go.work

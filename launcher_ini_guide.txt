@@ -1,0 +1,120 @@
+launcher.ini 사용 가이드
+
+1) 파일 위치
+- `launcher.ini`는 `launcher_go.exe` 또는 `launcher_go_silent.exe`와 같은 폴더에 둡니다.
+
+2) 현재 설정 예시
+[server]
+listen_addr = :8080
+
+[launcher]
+executable_path = D:\\QED\\QED.exe
+window_title = QED_LC
+run_window_title = QED_Run
+ad_continue_with_key = false
+ad_continue_key = SPACE
+args =
+working_dir = D:\\QED
+coord_mode = center
+
+[macro_timing]
+startup_wait_ms = 2000
+launch_to_ad_wait_ms = 5000
+ad_watch_wait_ms = 12000
+exit_window_wait_ms = 2000
+after_exit_menu_wait_ms = 400
+after_practice_wait_ms = 400
+after_seat_end_wait_ms = 400
+after_any_click_wait_ms = 500
+login_window_wait_ms = 1500
+after_id_click_wait_ms = 200
+after_id_type_wait_ms = 300
+after_pw_click_wait_ms = 200
+after_pw_type_wait_ms = 300
+
+[macro_click]
+start_button_x = 750
+start_button_y = 600
+any_screen_x = 750
+any_screen_y = 600
+exit_menu_x = 60
+exit_menu_y = 700
+practice_end_x = 460
+practice_end_y = 670
+seat_end_x = 770
+seat_end_y = 720
+exit_confirm_x = 440
+exit_confirm_y = 480
+id_field_x = 420
+id_field_y = 350
+pw_field_x = 420
+pw_field_y = 430
+submit_button_x = 460
+submit_button_y = 530
+
+3) 설정 항목 설명
+
+[server]
+- `listen_addr`: 런처 API 서버 수신 주소/포트입니다. 예) `:8080`
+
+[launcher]
+- `executable_path`: 실행할 QED 프로그램 전체 경로입니다.
+- `window_title`: 시작 버튼 클릭 전에 활성화할 런처 창 제목(부분 일치)입니다.
+- `run_window_title`: QED 실행 후 활성화할 실행 창 제목(부분 일치)입니다.
+- `ad_continue_with_key`: `true`면 키 입력(예: SPACE), `false`면 마우스 클릭으로 광고 화면을 넘깁니다.
+- `ad_continue_key`: `ad_continue_with_key=true`일 때 보낼 키 이름입니다. (`SPACE`, `ENTER`, `ESC`)
+- `args`: QED 실행 인자입니다. 여러 개면 콤마로 구분합니다.
+- `working_dir`: QED 실행 작업 폴더입니다.
+- `coord_mode`: 좌표 해석 방식입니다. 현재는 `center` 기준으로 동작하도록 사용합니다.
+
+[macro_timing]
+- `startup_wait_ms`: 프로그램 실행 직후 시작 버튼 클릭 전 대기 시간(ms)
+- `launch_to_ad_wait_ms`: 시작 버튼 클릭 후 광고 화면 진입까지 대기 시간(ms)
+- `ad_watch_wait_ms`: 광고 시청 대기 시간(ms)
+- `exit_window_wait_ms`: 종료 매크로 시작 전 대기 시간(ms)
+- `after_exit_menu_wait_ms`: 메뉴 버튼 클릭 후 다음 단계까지 대기 시간(ms)
+- `after_practice_wait_ms`: 연습장 종료 클릭 후 다음 단계까지 대기 시간(ms)
+- `after_seat_end_wait_ms`: 타석이용종료 클릭 후 확인창까지 대기 시간(ms)
+- `after_any_click_wait_ms`: 광고 화면 클릭 후 로그인창 전환 대기 시간(ms)
+- `login_window_wait_ms`: 로그인 창 로딩 대기 시간(ms)
+- `after_id_click_wait_ms`: 아이디 입력칸 클릭 후 입력 시작 전 대기(ms)
+- `after_id_type_wait_ms`: 아이디 입력 후 비밀번호칸 클릭 전 대기(ms)
+- `after_pw_click_wait_ms`: 비밀번호 입력칸 클릭 후 입력 시작 전 대기(ms)
+- `after_pw_type_wait_ms`: 비밀번호 입력 후 확인 버튼 클릭 전 대기(ms)
+
+[macro_click]
+- `start_button_x`, `start_button_y`: QED 런처 시작 버튼 좌표
+- `any_screen_x`, `any_screen_y`: 광고 화면에서 아무 곳 클릭 좌표
+- `exit_menu_x`, `exit_menu_y`: 메뉴 버튼 좌표
+- `practice_end_x`, `practice_end_y`: 연습장 종료 버튼 좌표
+- `seat_end_x`, `seat_end_y`: 타석이용종료 버튼 좌표
+- `exit_confirm_x`, `exit_confirm_y`: 종료 확인 버튼 좌표
+- `id_field_x`, `id_field_y`: 아이디 입력칸 좌표
+- `pw_field_x`, `pw_field_y`: 비밀번호 입력칸 좌표
+- `submit_button_x`, `submit_button_y`: 로그인 확인 버튼 좌표
+
+4) API 설명
+- `GET /health`: 서버 상태 확인
+- `POST /run`: QED 실행 + (아이디/비번 있으면) 로그인 매크로 수행
+- `GET /run-test`: 테스트 계정(`test_user`/`test_pw`)으로 실행 테스트
+- `POST /exit`: QED 종료 매크로 수행
+
+5) 요청 예시
+- 실행(아이디/비번 포함)
+  `{"id":"myid","password":"mypw"}`
+- 실행(아이디/비번 없음)
+  `{}`
+
+6) 종료 매크로 순서
+1. 메뉴 버튼 클릭 (`exit_menu_x`, `exit_menu_y`)
+2. 연습장 종료 클릭 (`practice_end_x`, `practice_end_y`)
+3. 타석이용종료 클릭 (`seat_end_x`, `seat_end_y`)
+4. 확인 클릭 (`exit_confirm_x`, `exit_confirm_y`)
+
+7) 동작 참고
+- QED가 이미 실행 중이면 시작 버튼/광고 대기 단계를 건너뛰고, 바로 광고 continue + 로그인 단계로 진입합니다.
+- `ad_continue_with_key=false`이면 광고 continue는 키 입력이 아니라 마우스 클릭(`any_screen_x`,`any_screen_y`)으로 처리됩니다.
+
+8) 빌드
+- 일반 빌드: `go build .`
+- 무콘솔 빌드: `go build -ldflags="-H=windowsgui" -o launcher_go_silent.exe .`
